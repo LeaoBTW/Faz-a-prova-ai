@@ -416,7 +416,7 @@ QUESTOES = [
       "Um trabalhador realiza diariamente uma tarefa repetitiva, sem compreender o processo completo de produção e "
       "sem participar das decisões sobre sua atividade. Na perspectiva marxista, essa situação ilustra a",
       "alienação do trabalho.",
-      ["mais-valia relativa ao conhecimento.", "práxis transformadora.", "estratégia defensiva coletiva.",
+      ["mais-valia.", "práxis transformadora.", "estratégia defensiva coletiva.",
        "polivalência do toyotismo."],
       "Na alienação, o trabalhador perde o controle sobre o produto, o processo, sua atividade criativa e as relações "
       "com outros trabalhadores; o trabalho passa a ser organizado segundo interesses externos. É o exemplo dado na "
@@ -446,7 +446,7 @@ QUESTOES = [
       "Em Dejours, o reconhecimento da qualidade do trabalho feito pelos pares, considerando as regras e os critérios "
       "do ofício, é chamado de",
       "julgamento de beleza.",
-      ["julgamento de utilidade.", "estratégia defensiva.", "mais-valia simbólica.", "tarefa explícita."],
+      ["julgamento de utilidade.", "estratégia defensiva.", "coesão grupal.", "tarefa explícita."],
       "Dejours destaca dois julgamentos no reconhecimento: o de utilidade (a contribuição do trabalho por sua "
       "importância e finalidade) e o de beleza (a qualidade do trabalho reconhecida pelos pares, segundo as regras do "
       "ofício)."),

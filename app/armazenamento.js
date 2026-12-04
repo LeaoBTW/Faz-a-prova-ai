@@ -4,8 +4,16 @@
   "use strict";
   var FP = window.FP;
 
-  /* Cada perfil é "pessoa + concurso": o campo concurso define banco, prova e histórico. */
-  function concursoPadrao() { return Object.keys(window.CONFIGS || {})[0]; }
+  /* Cada perfil é "pessoa + concurso": o campo concurso define banco, prova e histórico.
+     Concurso com oculto: true na config fica fora do site (listas, seletor de perfil), mas nada é apagado:
+     questões continuam nos arquivos e os perfis dele continuam guardados no navegador, só escondidos.
+     Tirar o oculto da config traz tudo de volta. */
+  function ocultoId(id) { var c = (window.CONFIGS || {})[id]; return !!(c && c.oculto); }
+  FP.concursosVisiveis = function () {
+    var c = window.CONFIGS || {};
+    return Object.keys(c).filter(function (id) { return !c[id].oculto; });
+  };
+  function concursoPadrao() { return FP.concursosVisiveis()[0] || Object.keys(window.CONFIGS || {})[0]; }
   function perfilVazio(concurso) {
     return { concurso: concurso || concursoPadrao(), criado: new Date().toISOString(), simulados: [], treinos: [], questoes: {}, caderno: {}, suspeitas: {},
       emAndamento: null, contador: 0 };
@@ -36,14 +44,25 @@
       // perfil de um concurso que saiu do app: volta para o padrão em vez de quebrar
       else p.concurso = concursoPadrao();
     });
-    if (!e.perfis[e.perfilAtual]) {
-      var nomes = Object.keys(e.perfis);
-      if (nomes.length) e.perfilAtual = nomes[0];
-      else e.perfis[e.perfilAtual] = perfilVazio();
-    }
     S.estado = e;
+    garantirAtual();
     return e;
   };
+
+  /* O perfil atual precisa existir e ser visível. Sem nenhum perfil visível (ex.: só perfis de um
+     concurso oculto), cria um perfil vazio, com nome que não colida com os ocultos, e volta para a
+     tela de criação de perfil. */
+  function garantirAtual() {
+    var e = S.estado, atual = e.perfis[e.perfilAtual];
+    if (atual && !ocultoId(atual.concurso)) return;
+    var vis = S.perfis();
+    if (vis.length) { e.perfilAtual = vis[0]; return; }
+    var nome = "Padrão", i = 2;
+    while (e.perfis[nome]) nome = "Padrão " + i++;
+    e.perfis[nome] = perfilVazio();
+    e.perfilAtual = nome;
+    S.novo = true;
+  }
 
   S.salvar = function () {
     try {
@@ -58,7 +77,13 @@
 
   S.perfil = function () { return S.estado.perfis[S.estado.perfilAtual]; };
   S.nomePerfil = function () { return S.estado.perfilAtual; };
-  S.perfis = function () { return Object.keys(S.estado.perfis).sort(); };
+  /* Perfis visíveis (os de concurso oculto ficam guardados, fora da lista). */
+  S.perfis = function () {
+    return Object.keys(S.estado.perfis).filter(function (n) { return !ocultoId(S.estado.perfis[n].concurso); }).sort();
+  };
+  S.perfisOcultos = function () {
+    return Object.keys(S.estado.perfis).filter(function (n) { return ocultoId(S.estado.perfis[n].concurso); }).sort();
+  };
   /* Ativa o concurso do perfil atual (recarrega o banco filtrado e a prova). */
   S.ativarConcurso = function () {
     FP.dados.duplicadas = [];
@@ -82,8 +107,7 @@
   };
   S.excluirPerfil = function (nome) {
     delete S.estado.perfis[nome];
-    if (!Object.keys(S.estado.perfis).length) S.estado.perfis["Padrão"] = perfilVazio();
-    if (!S.estado.perfis[S.estado.perfilAtual]) S.estado.perfilAtual = Object.keys(S.estado.perfis)[0];
+    garantirAtual();
     S.salvar();
     S.ativarConcurso();
   };
