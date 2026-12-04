@@ -38,6 +38,13 @@ jobs:
             [ -d "$1" ] || return 0
             mkdir -p "$2"
             tar -C "$1" --exclude=./.git --exclude=./.github --exclude=./tools --exclude=./docs --exclude=./homolog -cf - . | tar -C "$2" -xf -
+            # versão nos scripts/estilos (?v=commit): cada publicação obriga o navegador a baixar os arquivos
+            # novos, em vez de misturar versões antigas do cache com novas (o que deixava a página em branco)
+            if [ -f "$2/index.html" ]; then
+              v=$(git -C "$1" rev-parse --short HEAD)
+              sed -i -E "s#(src|href)=\"((app|config|banco)/[^\"?]+\.(js|css))\"#\1=\"\2?v=$v\"#g" "$2/index.html"
+              echo "$2/index.html: versão $v em $(grep -c "?v=$v" "$2/index.html") arquivos"
+            fi
           }
           rm -rf _site && mkdir -p _site
           copiar src-main _site
