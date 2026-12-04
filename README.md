@@ -155,39 +155,12 @@ questões em `banco/psicologia.js`, geradas por `python3 tools/psicologia/gerar.
 `tools/psicologia/questoes.py` (a alternativa certa é escrita primeiro e o gerador distribui o gabarito entre A–E;
 o CI roda com `--conferir`).
 
-### Exclusão agendada
+### Exclusão (manual)
 
-Na tela inicial do perfil há um botão com ícone de lixeira. Qualquer pessoa pode **agendar** a exclusão: o perfil
-mostra o aviso com a data prevista (7 dias depois) e um botão **Cancelar exclusão**, que qualquer pessoa também
-pode usar. Sem cancelamento, o perfil e as questões são apagados:
-
-- **no site, assim que o prazo vence**: na próxima abertura, o app consulta o servidor, tira o perfil da lista e
-  apaga dos aparelhos os perfis locais dele (`app/exclusao.js`);
-- **no repositório, mesmo sem ninguém abrir o site**: o workflow `.github/workflows/exclusao-agendada.yml` roda todo
-  dia às 06:17, apaga `config/psicologia.js`, `banco/psicologia.js` e `tools/psicologia/` (lista `arquivos` da
-  config) em `main` e `homolog`, valida o banco, republica o Pages e marca a exclusão no servidor
-  (`tools/excluir_temporario.py`).
-
-O estado (agendado em / cancelado em / excluído em) fica num projeto **Supabase**, porque o site é estático. A hora
-usada é sempre a do servidor e a chave pública só consegue chamar as funções `estado_exclusao`, `agendar_exclusao`,
-`cancelar_exclusao` e `marcar_excluido` (não dá para agendar no passado, criar outros perfis ou cancelar depois do
-prazo). Configuração, uma vez só:
-
-1. Crie um projeto em https://supabase.com (o plano gratuito basta; a consulta diária do workflow evita que ele
-   pause por inatividade).
-2. No **SQL Editor**, rode todo o `supabase/exclusao-agendada.sql`.
-3. Em **Project Settings → API**, copie a *Project URL* e a chave *anon public* para `config/servidor.js`.
-   Sem isso o botão aparece desativado, com aviso.
-4. Se o branch `main` tiver proteção que impeça push do GitHub Actions, libere o `github-actions[bot]` (o workflow
-   precisa gravar a exclusão em `main` e `homolog`).
-
-Teste local, sem Supabase: `python tools/servidor_teste.py` e abra http://localhost:8770. Esse servidor imita as
-funções do Supabase; para simular o tempo, `POST /teste/avancar` com `{"dias": 8}` e `POST /teste/zerar` para
-recomeçar. `python tools/excluir_temporario.py` (com `SUPABASE_URL=http://localhost:8770 SUPABASE_ANON_KEY=teste`)
-mostra o estado e, com `--aplicar`, apaga os vencidos.
-
-O mesmo mecanismo serve para outro perfil temporário: `temporario: true`, `exclusao_dias` e `arquivos` na config e
-uma linha a mais na tabela `exclusoes_agendadas`.
+O perfil é temporário e será apagado à mão quando não for mais usado: remover `config/psicologia.js`,
+`banco/psicologia.js` e `tools/psicologia/`, tirar as duas linhas `<script>` deles do `index.html`, validar e
+publicar em `homolog` e `main`. Como a config tem `temporario: true`, os navegadores que tinham um perfil
+Psicologia apagam esse perfil local na próxima abertura (em vez de migrá-lo para outro concurso).
 
 ## Adicionar outro concurso
 

@@ -40,7 +40,6 @@
     if (c.edital) partes.push("edital " + c.edital);
     if (c.data_prova) partes.push("prova em " + dataBR(c.data_prova));
     if (!partes.length && c.descricao) partes.push(c.descricao);
-    if (c.temporario) partes.push("perfil temporário");
     return partes.join(" · ");
   }
 
@@ -169,69 +168,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Exclusão agendada (perfil temporário; ver app/exclusao.js)          */
-  /* ------------------------------------------------------------------ */
-  var SVG_LIXEIRA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
-    'stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' +
-    '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
-
-  function cartaoExclusao(cfg) {
-    var X = FP.exclusao, id = cfg.id, st = X.estado[id], dias = cfg.exclusao_dias || 7;
-    var nQuestoes = D.contarBanco(cfg);
-    var nome = cfg.nome_curto || cfg.nome;
-    var ocupado = false;
-    function acao(promessa, ok) {
-      if (ocupado) return;
-      ocupado = true;
-      promessa.then(function () { FP.aviso(ok); }, function (err) { FP.aviso("Não deu certo: " + (err && err.message || err)); })
-        .then(function () { ocupado = false; UI.redesenharExclusao(); });
-    }
-    var texto, botoes, agendada = X.agendado(st);
-    if (!X.configurado()) {
-      texto = [h("h2", null, "Perfil temporário"),
-        h("p", null, "Este perfil pode ser excluído com prazo de " + dias + " dias, mas o servidor da exclusão agendada ainda não foi configurado (config/servidor.js)."),
-        h("p", { class: "mudo pequeno" }, "Enquanto isso, o botão fica desativado.")];
-      botoes = [h("button", { class: "btn lixeira", type: "button", disabled: true, html: SVG_LIXEIRA + "<span>Agendar exclusão</span>" })];
-    } else if (!st && X.carregando[id] !== false && !X.erro[id]) {
-      texto = [h("h2", null, "Perfil temporário"), h("p", { class: "mudo" }, "Consultando se há exclusão agendada…")];
-      botoes = [];
-    } else if (!st) {
-      texto = [h("h2", null, "Perfil temporário"),
-        h("p", { class: "erro" }, "Não foi possível consultar a exclusão agendada: " + (X.erro[id] || "sem resposta do servidor") + ".")];
-      botoes = [botao("Tentar de novo", function () { X.atualizar(UI.redesenharExclusao); }, "btn-mini")];
-    } else if (agendada) {
-      texto = [h("h2", null, "Exclusão agendada"),
-        h("p", null, ["O perfil ", h("strong", null, nome), " e todas as suas " + nQuestoes + " questões serão apagados em ",
-          h("strong", { "data-exclusao": "data" }, X.fmtData(st.excluir_em)), " (" + X.fmtFalta(st) + ")."]),
-        h("p", { class: "mudo pequeno" }, "Agendado em " + X.fmtData(st.agendado_em) + ". Qualquer pessoa com acesso ao site pode cancelar até lá.")];
-      botoes = [botao("Cancelar exclusão", function () {
-        acao(X.cancelar(id), "Exclusão cancelada. O perfil " + nome + " continua no site.");
-      }, "primario", { "data-acao": "cancelar-exclusao" })];
-    } else {
-      texto = [h("h2", null, "Perfil temporário"),
-        h("p", null, "Quando não for mais usado, qualquer pessoa pode agendar a exclusão deste perfil. Ela acontece " + dias +
-          " dias depois, a menos que alguém cancele antes."),
-        st.cancelado_em ? h("p", { class: "mudo pequeno" }, "Última exclusão agendada foi cancelada em " + X.fmtData(st.cancelado_em) + ".") : null];
-      botoes = [h("button", { class: "btn lixeira", type: "button", "data-acao": "agendar-exclusao", "aria-label": "Agendar exclusão do perfil " + nome,
-        html: SVG_LIXEIRA + "<span>Agendar exclusão</span>",
-        onclick: function () {
-          var ok = window.confirm("Atenção: o perfil \"" + nome + "\" e todas as suas " + nQuestoes + " questões serão apagados em " + dias +
-            " dias, se ninguém cancelar antes.\n\nO histórico de quem estuda este perfil também será apagado dos aparelhos.\n\nAgendar a exclusão?");
-          if (ok) acao(X.agendar(id), "Exclusão agendada para daqui a " + dias + " dias. Dá para cancelar até lá.");
-        } })];
-    }
-    return h("section", { class: "cartao exclusao" + (agendada ? " agendada" : ""), id: "cartao-exclusao", "aria-live": "polite" }, [
-      h("span", { class: "icone-lixeira", html: SVG_LIXEIRA }),
-      h("div", { class: "exc-texto" }, texto.concat([h("div", { class: "acoes" }, botoes)]))
-    ]);
-  }
-  /* Redesenha só o cartão (sem perder a rolagem da tela inicial). */
-  UI.redesenharExclusao = function () {
-    var antigo = document.getElementById("cartao-exclusao");
-    if (antigo && D.config && D.config.temporario) antigo.parentNode.replaceChild(cartaoExclusao(D.config), antigo);
-  };
-
-  /* ------------------------------------------------------------------ */
   /* Início                                                              */
   /* ------------------------------------------------------------------ */
   UI.inicio = function () {
@@ -244,10 +180,6 @@
     var vencidas = Object.keys(p.caderno).filter(function (k) { return p.caderno[k].proxima <= hoje && D.porId[k]; }).length;
     var R = main();
     R.appendChild(titulo("Olá, " + S.nomePerfil(), cfg.nome + (cfg.data_prova ? " · prova em " + dataBR(cfg.data_prova) : "")));
-    if (cfg.temporario) {
-      R.appendChild(cartaoExclusao(cfg));
-      FP.exclusao.atualizarSeAntigo(UI.redesenharExclusao);
-    }
 
     if (p.emAndamento) {
       var e = p.emAndamento;

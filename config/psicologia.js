@@ -2,10 +2,9 @@
  * Perfil TEMPORÁRIO: Psicologia (revisão geral a partir da "Apostila Geral de Revisão — Psicologia").
  * As questões estão em banco/psicologia.js, gerado por tools/psicologia/gerar.py.
  *
- * Exclusão agendada: qualquer pessoa pode agendar (botão de lixeira na tela inicial do perfil) ou cancelar.
- * O estado fica no servidor (config/servidor.js + supabase/exclusao-agendada.sql). Vencido o prazo, o app
- * esconde o perfil e apaga os perfis locais dele, e o workflow .github/workflows/exclusao-agendada.yml
- * apaga de verdade os arquivos listados em "arquivos" (tools/excluir_temporario.py).
+ * Exclusão: manual. Para tirar do site, apague os arquivos listados em "arquivos" e as linhas
+ * <script> deles no index.html. Quem tinha perfil Psicologia no navegador perde esse perfil local
+ * na próxima abertura (app/armazenamento.js, por causa de temporario: true).
  */
 window.CONFIGS = window.CONFIGS || {};
 window.CONFIGS["psicologia"] = {
@@ -51,9 +50,8 @@ window.CONFIGS["psicologia"] = {
   provas_reais: [],
   caderno: { intervalos_dias: [1, 3, 7], acertos_para_sair: 2 },
 
-  // Perfil temporário com exclusão agendada (ver app/exclusao.js)
+  // Perfil temporário: exclusão manual (ver o comentário no topo)
   temporario: true,
-  exclusao_dias: 7,
-  // apagados pelo workflow quando a exclusão vence (caminhos a partir da raiz do repositório)
+  // arquivos a apagar na exclusão (caminhos a partir da raiz do repositório)
   arquivos: ["config/psicologia.js", "banco/psicologia.js", "tools/psicologia"]
 };

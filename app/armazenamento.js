@@ -23,7 +23,7 @@
     }
     S.novo = !e || !e.perfis;
     if (!e || !e.perfis) e = { versao: 1, perfilAtual: "Padrão", perfis: {}, tema: null };
-    // concursos temporários já vistos neste aparelho: quando saem do app (exclusão agendada vencida),
+    // concursos temporários (config com temporario: true) já vistos neste aparelho: quando saem do app,
     // os perfis deles são apagados, em vez de migrar para outro concurso
     var cfgs = window.CONFIGS || {};
     e.temporarios = e.temporarios || {};
@@ -43,17 +43,6 @@
     }
     S.estado = e;
     return e;
-  };
-
-  /* Exclusão agendada vencida: apaga os perfis do concurso (já retirado de CONFIGS) e devolve os nomes. */
-  S.removerConcurso = function (id) {
-    var nomes = Object.keys(S.estado.perfis).filter(function (n) { return S.estado.perfis[n].concurso === id; });
-    nomes.forEach(function (n) { delete S.estado.perfis[n]; });
-    if (!Object.keys(S.estado.perfis).length) S.estado.perfis["Padrão"] = perfilVazio();
-    if (!S.estado.perfis[S.estado.perfilAtual]) S.estado.perfilAtual = Object.keys(S.estado.perfis)[0];
-    S.salvar();
-    S.ativarConcurso();
-    return nomes;
   };
 
   S.salvar = function () {
