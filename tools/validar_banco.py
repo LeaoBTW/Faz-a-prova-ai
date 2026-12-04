@@ -27,6 +27,17 @@ PREFIXO_MATERIA = {v[2]: v[0] for v in C.GERAIS.values()}
 RE_ID_TB = re.compile(r"^(TB-(%s)-\d{4}|TB23-\d{3})$" % "|".join(C.MATERIAS_TB))
 BLOCO_TB = {v[0]: v[1] for v in C.MATERIAS_TB.values()}
 
+# Perfil temporário "Psicologia" (banco/psicologia.js, gerado por tools/psicologia/gerar.py).
+# Quando a exclusão agendada vence, tools/excluir_temporario.py apaga a pasta e este ramo fica sem uso.
+CONCURSO_PSI = "psicologia"
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "psicologia"))
+    from questoes import DISCIPLINAS as _DISC_PSI  # noqa: E402
+    MATERIAS_PSI = dict(_DISC_PSI)
+except ImportError:
+    MATERIAS_PSI = {}
+RE_ID_PSI = re.compile(r"^PSI-([A-Z]+)-\d{4}$")
+
 OBRIGATORIOS = ["id", "concursos", "bloco", "materia", "eixo", "topico", "ref_apostila", "origem",
                 "formato", "dificuldade", "texto_base", "enunciado", "imagem", "alternativas",
                 "gabarito", "comentario", "tags", "embaralhavel", "status", "versao"]
@@ -190,7 +201,19 @@ def validar(questoes, textos, raiz):
         vistos[qid] = q["__arquivo"]
         bloco, materia, eixo = q.get("bloco"), q.get("materia"), q.get("eixo")
         so_tb = (q.get("concursos") or []) == [C.CONCURSO_TB]
-        if so_tb:
+        so_psi = (q.get("concursos") or []) == [CONCURSO_PSI]
+        if so_psi:
+            # perfil temporário Psicologia: um bloco só, matérias = disciplinas da apostila, sem link do Obsidian
+            m = RE_ID_PSI.match(qid)
+            if not m or m.group(1) not in MATERIAS_PSI:
+                erro("id fora do padrão da Psicologia (PSI-HIS-0001)")
+            elif MATERIAS_PSI[m.group(1)] != materia:
+                erro("sigla do id não bate com a matéria %r" % materia)
+            if bloco != "psicologia":
+                erro("bloco deve ser 'psicologia'")
+            if eixo is not None:
+                erro("questão da Psicologia não tem eixo")
+        elif so_tb:
             # questão criada só para o Técnico Bancário: matéria do edital de nível médio, sem eixo,
             # ref_apostila opcional (a apostila é do Analista de TI)
             m = RE_ID_TB.match(qid)
@@ -226,7 +249,7 @@ def validar(questoes, textos, raiz):
                 erro("id fora do padrão dos Específicos (ESP-BD-0001, ESP-BD-V001...)")
             elif C.SIGLA_POR_EIXO[eixo] != m.group(1):
                 erro("sigla do id não bate com o eixo %r" % eixo)
-        if not so_tb and C.CONCURSO not in (q.get("concursos") or []):
+        if not so_tb and not so_psi and C.CONCURSO not in (q.get("concursos") or []):
             erro("concursos deve incluir %r ou ser só [%r]" % (C.CONCURSO, C.CONCURSO_TB))
         if not str(q.get("topico") or "").strip():
             erro("tópico vazio")
@@ -235,6 +258,9 @@ def validar(questoes, textos, raiz):
         ref = q.get("ref_apostila")
         if so_tb and ref is None:
             pass
+        elif so_psi:
+            if not isinstance(ref, dict) or not (ref.get("modulo") and ref.get("secao")):
+                erro("ref_apostila precisa de modulo e secao")
         elif not isinstance(ref, dict) or not all(ref.get(k) for k in ("modulo", "secao", "link")):
             erro("ref_apostila precisa de modulo, secao e link")
         elif not re.match(r"^\[\[.+#.+\]\]$", ref["link"]):

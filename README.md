@@ -145,6 +145,50 @@ da matéria do Técnico: são geradas por `tools/tecnico/gerar.py` a partir de `
 real FGV 2023 do cargo em `banco/tb-prova-2023.js`, no modo "Refazer prova real"). Ao todo o perfil tem cerca de
 1.100 questões. Questões da prova de 2023 que dependem de figura ficam só no modo prova real.
 
+## Psicologia (perfil temporário)
+
+Perfil de estudo (não é concurso) com **105 questões** criadas a partir da "Apostila Geral de Revisão — Psicologia",
+uma matéria por disciplina da apostila (Psicologia Social histórica e de intervenção, Trabalho, Pesquisa,
+Conhecimentos Gerais, Desenvolvimento Humano, Educação Inclusiva, Processos Psicológicos Básicos e Ética).
+Simulado completo de 40 questões em 2 h; nota = acertos ÷ questões × 10. Configuração em `config/psicologia.js`;
+questões em `banco/psicologia.js`, geradas por `python3 tools/psicologia/gerar.py` a partir de
+`tools/psicologia/questoes.py` (a alternativa certa é escrita primeiro e o gerador distribui o gabarito entre A–E;
+o CI roda com `--conferir`).
+
+### Exclusão agendada
+
+Na tela inicial do perfil há um botão com ícone de lixeira. Qualquer pessoa pode **agendar** a exclusão: o perfil
+mostra o aviso com a data prevista (7 dias depois) e um botão **Cancelar exclusão**, que qualquer pessoa também
+pode usar. Sem cancelamento, o perfil e as questões são apagados:
+
+- **no site, assim que o prazo vence**: na próxima abertura, o app consulta o servidor, tira o perfil da lista e
+  apaga dos aparelhos os perfis locais dele (`app/exclusao.js`);
+- **no repositório, mesmo sem ninguém abrir o site**: o workflow `.github/workflows/exclusao-agendada.yml` roda todo
+  dia às 06:17, apaga `config/psicologia.js`, `banco/psicologia.js` e `tools/psicologia/` (lista `arquivos` da
+  config) em `main` e `homolog`, valida o banco, republica o Pages e marca a exclusão no servidor
+  (`tools/excluir_temporario.py`).
+
+O estado (agendado em / cancelado em / excluído em) fica num projeto **Supabase**, porque o site é estático. A hora
+usada é sempre a do servidor e a chave pública só consegue chamar as funções `estado_exclusao`, `agendar_exclusao`,
+`cancelar_exclusao` e `marcar_excluido` (não dá para agendar no passado, criar outros perfis ou cancelar depois do
+prazo). Configuração, uma vez só:
+
+1. Crie um projeto em https://supabase.com (o plano gratuito basta; a consulta diária do workflow evita que ele
+   pause por inatividade).
+2. No **SQL Editor**, rode todo o `supabase/exclusao-agendada.sql`.
+3. Em **Project Settings → API**, copie a *Project URL* e a chave *anon public* para `config/servidor.js`.
+   Sem isso o botão aparece desativado, com aviso.
+4. Se o branch `main` tiver proteção que impeça push do GitHub Actions, libere o `github-actions[bot]` (o workflow
+   precisa gravar a exclusão em `main` e `homolog`).
+
+Teste local, sem Supabase: `python tools/servidor_teste.py` e abra http://localhost:8770. Esse servidor imita as
+funções do Supabase; para simular o tempo, `POST /teste/avancar` com `{"dias": 8}` e `POST /teste/zerar` para
+recomeçar. `python tools/excluir_temporario.py` (com `SUPABASE_URL=http://localhost:8770 SUPABASE_ANON_KEY=teste`)
+mostra o estado e, com `--aplicar`, apaga os vencidos.
+
+O mesmo mecanismo serve para outro perfil temporário: `temporario: true`, `exclusao_dias` e `arquivos` na config e
+uma linha a mais na tabela `exclusoes_agendadas`.
+
 ## Adicionar outro concurso
 
 1. Copie `config/banestes-2027-analista-ti.js` para `config/<id>.js` e ajuste: `id`, `nome`, `nome_curto`, `instituicao`, `cargo`, banca, data, tempo, nota mínima e `blocos` (quantos quiser, cada um com `peso`, `pontos_por_questao`, `materias` e, se a matéria for dividida, `eixos`). Opcionais: `historico` (resultado de um concurso anterior para a posição aproximada), `provas_reais`, `nota_edital`, `tags_obsidian`, `formula_texto` e `tem_apostila: false`. A nota é a média ponderada das notas dos blocos (0 a 10) pelos pesos.

@@ -232,6 +232,9 @@ def montar():
     cont = collections.defaultdict(collections.Counter)
     sem = set()
     for q in questoes:
+        # perfil temporário Psicologia: o tópico já é o título da seção da apostila e fica como está
+        if (q.get("concursos") or []) == [V.CONCURSO_PSI]:
+            continue
         u = q.get("eixo") or q.get("materia")
         t = q.get("topico") or ""
         novo = tema(u, t)
