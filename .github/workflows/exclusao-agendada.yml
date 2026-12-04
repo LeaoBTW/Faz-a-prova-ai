@@ -1,0 +1,66 @@
+name: Exclusão agendada de perfis temporários
+
+# Todo dia consulta o servidor (Supabase) e, se o prazo de algum perfil temporário venceu sem cancelamento,
+# apaga os arquivos dele em main e homolog, republica o site e marca a exclusão no servidor.
+# A consulta diária também mantém ativo o projeto Supabase gratuito (que pausa após 7 dias sem uso).
+# Agendamentos (schedule) só rodam a partir do branch padrão (main).
+on:
+  schedule:
+    - cron: "17 9 * * *"   # 06:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: exclusao-agendada
+  cancel-in-progress: false
+
+jobs:
+  excluir:
+    runs-on: ubuntu-latest
+    env:
+      # opcionais: na falta deles o script lê config/servidor.js
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conferir prazos e apagar os vencidos (main)
+        id: exc
+        run: python3 tools/excluir_temporario.py --aplicar --saida "$GITHUB_OUTPUT"
+      - name: Validar o banco depois da exclusão
+        if: steps.exc.outputs.excluidos != ''
+        run: python3 tools/validar_banco.py --quieto
+      - name: Gravar em main e homolog, marcar no servidor e republicar
+        if: steps.exc.outputs.excluidos != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXCLUIDOS: ${{ steps.exc.outputs.excluidos }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Exclusão agendada: remove perfil temporário $EXCLUIDOS"
+          git push origin HEAD:main
+          if git ls-remote --exit-code --heads origin homolog >/dev/null; then
+            git fetch origin homolog
+            git checkout -B homolog origin/homolog
+            python3 tools/excluir_temporario.py --aplicar --concursos $EXCLUIDOS
+            git add -A
+            if ! git diff --cached --quiet; then
+              python3 tools/validar_banco.py --quieto
+              git commit -m "Exclusão agendada: remove perfil temporário $EXCLUIDOS"
+              git push origin homolog
+            fi
+          fi
+          python3 tools/excluir_temporario.py --marcar $EXCLUIDOS
+          # push feito com o GITHUB_TOKEN não dispara outros workflows: republica o site manualmente
+          gh workflow run pages.yml --ref main

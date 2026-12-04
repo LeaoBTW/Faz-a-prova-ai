@@ -23,19 +23,37 @@
     }
     S.novo = !e || !e.perfis;
     if (!e || !e.perfis) e = { versao: 1, perfilAtual: "Padrão", perfis: {}, tema: null };
+    // concursos temporários já vistos neste aparelho: quando saem do app (exclusão agendada vencida),
+    // os perfis deles são apagados, em vez de migrar para outro concurso
+    var cfgs = window.CONFIGS || {};
+    e.temporarios = e.temporarios || {};
+    Object.keys(cfgs).forEach(function (id) { if (cfgs[id].temporario) e.temporarios[id] = true; });
+    Object.keys(e.perfis).forEach(function (n) {
+      var p = e.perfis[n], v = perfilVazio();
+      Object.keys(v).forEach(function (k) { if (p[k] === undefined) p[k] = v[k]; });
+      if (cfgs[p.concurso]) return;
+      if (e.temporarios[p.concurso]) delete e.perfis[n];
+      // perfil de um concurso que saiu do app: volta para o padrão em vez de quebrar
+      else p.concurso = concursoPadrao();
+    });
     if (!e.perfis[e.perfilAtual]) {
       var nomes = Object.keys(e.perfis);
       if (nomes.length) e.perfilAtual = nomes[0];
       else e.perfis[e.perfilAtual] = perfilVazio();
     }
-    Object.keys(e.perfis).forEach(function (n) {
-      var p = e.perfis[n], v = perfilVazio();
-      Object.keys(v).forEach(function (k) { if (p[k] === undefined) p[k] = v[k]; });
-      // perfil de um concurso que saiu do app: volta para o padrão em vez de quebrar
-      if (!(window.CONFIGS || {})[p.concurso]) p.concurso = concursoPadrao();
-    });
     S.estado = e;
     return e;
+  };
+
+  /* Exclusão agendada vencida: apaga os perfis do concurso (já retirado de CONFIGS) e devolve os nomes. */
+  S.removerConcurso = function (id) {
+    var nomes = Object.keys(S.estado.perfis).filter(function (n) { return S.estado.perfis[n].concurso === id; });
+    nomes.forEach(function (n) { delete S.estado.perfis[n]; });
+    if (!Object.keys(S.estado.perfis).length) S.estado.perfis["Padrão"] = perfilVazio();
+    if (!S.estado.perfis[S.estado.perfilAtual]) S.estado.perfilAtual = Object.keys(S.estado.perfis)[0];
+    S.salvar();
+    S.ativarConcurso();
+    return nomes;
   };
 
   S.salvar = function () {

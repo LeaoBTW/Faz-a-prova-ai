@@ -21,3 +21,6 @@ jobs:
         run: python3 tools/tecnico_bancario.py --conferir
       - name: Conferir questões criadas para o Técnico Bancário
         run: python3 tools/tecnico/gerar.py --conferir
+      - name: Conferir questões da Psicologia (perfil temporário)
+        run: |
+          if [ -f tools/psicologia/gerar.py ]; then python3 tools/psicologia/gerar.py --conferir; else echo "Perfil Psicologia já excluído."; fi
