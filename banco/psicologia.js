@@ -1604,7 +1604,7 @@ BANCO.push({
     "A": "polivalência do toyotismo.",
     "B": "alienação do trabalho.",
     "C": "estratégia defensiva coletiva.",
-    "D": "mais-valia relativa ao conhecimento.",
+    "D": "mais-valia.",
     "E": "práxis transformadora."
   },
   "gabarito": "B",
@@ -1748,7 +1748,7 @@ BANCO.push({
   "enunciado": "Em Dejours, o reconhecimento da qualidade do trabalho feito pelos pares, considerando as regras e os critérios do ofício, é chamado de",
   "imagem": null,
   "alternativas": {
-    "A": "mais-valia simbólica.",
+    "A": "coesão grupal.",
     "B": "estratégia defensiva.",
     "C": "julgamento de utilidade.",
     "D": "tarefa explícita.",

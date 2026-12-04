@@ -1055,6 +1055,7 @@
             if (window.confirm("Excluir o perfil \"" + n + "\" e todo o histórico dele?")) { S.excluirPerfil(n); UI.cabecalho(); UI.dados(); }
           }, "btn-mini perigo")]);
       })),
+      S.perfisOcultos().length ? h("p", { class: "mudo" }, S.perfisOcultos().length + " perfil(is) de concurso oculto guardado(s) neste navegador. Não aparecem no site, mas não foram apagados e entram no \"Exportar todos os perfis\".") : null,
       botao("Novo perfil", function () { ir("#/novo-perfil"); })]));
     var arq = h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: function (ev) {
       var f = ev.target.files[0];
@@ -1108,7 +1109,7 @@
     var cfgs = window.CONFIGS || {};
     // agrupa por instituição (ex.: Banestes, Bacen) para quando houver vários
     var porInst = {};
-    Object.keys(cfgs).forEach(function (id) {
+    FP.concursosVisiveis().forEach(function (id) {
       var c = cfgs[id], inst = c.instituicao || "Outros";
       (porInst[inst] = porInst[inst] || []).push(c);
     });
@@ -1144,13 +1145,13 @@
     R.appendChild(titulo(primeira ? "Bem-vindo! Crie seu perfil" : "Novo perfil",
       "Cada perfil estuda um concurso, com prova, banco de questões e histórico próprios. Para estudar outro concurso, crie outro perfil."));
     var cfgs = window.CONFIGS || {};
-    var escolhido = Object.keys(cfgs)[0];
+    var escolhido = FP.concursosVisiveis()[0];
     var nomeIn = h("input", { type: "text", id: "np-nome", class: "campo", maxlength: "40", placeholder: "Ex.: Leão" });
     var lista = h("div", { class: "grade-concursos", role: "radiogroup", "aria-label": "Concurso" });
     function desenharLista() {
       lista.innerHTML = "";
       var porInst = {};
-      Object.keys(cfgs).forEach(function (id) { var c = cfgs[id]; (porInst[c.instituicao || "Outros"] = porInst[c.instituicao || "Outros"] || []).push(c); });
+      FP.concursosVisiveis().forEach(function (id) { var c = cfgs[id]; (porInst[c.instituicao || "Outros"] = porInst[c.instituicao || "Outros"] || []).push(c); });
       Object.keys(porInst).sort().forEach(function (inst) {
         lista.appendChild(h("h3", { class: "inst" }, inst));
         porInst[inst].forEach(function (c) {
@@ -1176,13 +1177,14 @@
         botao("Criar perfil", function () {
           var nome = nomeIn.value.trim();
           if (!nome) { erro.textContent = "Digite um nome."; nomeIn.focus(); return; }
+          if (S.perfisOcultos().indexOf(nome) >= 0) { erro.textContent = "Já existe um perfil oculto com esse nome (de um concurso escondido). Escolha outro nome."; return; }
           if (S.estado.perfis[nome] && !(primeira && nome === S.nomePerfil())) { erro.textContent = "Já existe um perfil com esse nome."; return; }
-          // primeira visita: o perfil "Padrão" vazio é substituído pelo novo
-          var vazio = S.estado.perfis["Padrão"];
-          var descartarPadrao = primeira && vazio && !vazio.simulados.length && !Object.keys(vazio.questoes).length && nome !== "Padrão";
+          // primeira visita: o perfil vazio criado automaticamente ("Padrão") é substituído pelo novo
+          var nomeVazio = S.nomePerfil(), vazio = S.estado.perfis[nomeVazio];
+          var descartarPadrao = primeira && vazio && !vazio.simulados.length && !Object.keys(vazio.questoes).length && nome !== nomeVazio;
           if (S.estado.perfis[nome]) { S.estado.perfis[nome].concurso = escolhido; S.trocarPerfil(nome); }
           else S.criarPerfil(nome, escolhido);
-          if (descartarPadrao) delete S.estado.perfis["Padrão"];
+          if (descartarPadrao) delete S.estado.perfis[nomeVazio];
           S.novo = false;
           S.salvar();
           FP.aviso("Perfil \"" + nome + "\" criado.");

@@ -2,6 +2,9 @@
  * Perfil TEMPORÁRIO: Psicologia (revisão geral a partir da "Apostila Geral de Revisão — Psicologia").
  * As questões estão em banco/psicologia.js, gerado por tools/psicologia/gerar.py.
  *
+ * Ocultar sem perder dados (preferível): acrescente  oculto: true  abaixo de temporario e publique.
+ * Some do site, mas questões e perfis ficam guardados; tirar o oculto traz tudo de volta.
+ *
  * Exclusão: manual. Para tirar do site, apague os arquivos listados em "arquivos" e as linhas
  * <script> deles no index.html. Quem tinha perfil Psicologia no navegador perde esse perfil local
  * na próxima abertura (app/armazenamento.js, por causa de temporario: true).

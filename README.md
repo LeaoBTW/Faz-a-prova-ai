@@ -155,6 +155,14 @@ questões em `banco/psicologia.js`, geradas por `python3 tools/psicologia/gerar.
 `tools/psicologia/questoes.py` (a alternativa certa é escrita primeiro e o gerador distribui o gabarito entre A–E;
 o CI roda com `--conferir`).
 
+### Ocultar (preferível a excluir)
+
+Qualquer concurso pode ser escondido sem perder nada: basta pôr `oculto: true` na config (por exemplo em
+`config/psicologia.js`) e publicar. Ele some das listas de concursos e do seletor de perfil, mas as questões
+continuam nos arquivos e os perfis dele continuam guardados no navegador de cada pessoa (o "Exportar todos os
+perfis" inclui esses perfis, e a tela Dados mostra quantos estão ocultos). Para trazer de volta, é só tirar o
+`oculto`. Se a pessoa só tinha perfis ocultos, o app abre a criação de um novo perfil, sem apagar os antigos.
+
 ### Exclusão (manual)
 
 O perfil é temporário e será apagado à mão quando não for mais usado: remover `config/psicologia.js`,
