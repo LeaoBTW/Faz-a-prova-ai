@@ -6,8 +6,7 @@ Uso: python3 tools/psicologia/gerar.py             (gera o arquivo e mostra as c
 
 Ids: PSI-<SIGLA>-0001 por disciplina, na ordem de questoes.py.
 A posição do gabarito é sorteada com semente fixa, de modo que as letras A–E fiquem equilibradas.
-Este perfil é temporário: tools/excluir_temporario.py apaga este arquivo, a pasta tools/psicologia e
-config/psicologia.js quando a exclusão agendada no site vence.
+Este perfil é temporário: a exclusão é manual (arquivos listados em config/psicologia.js).
 """
 import collections
 import json

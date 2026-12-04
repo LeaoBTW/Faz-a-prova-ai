@@ -28,7 +28,7 @@ RE_ID_TB = re.compile(r"^(TB-(%s)-\d{4}|TB23-\d{3})$" % "|".join(C.MATERIAS_TB))
 BLOCO_TB = {v[0]: v[1] for v in C.MATERIAS_TB.values()}
 
 # Perfil temporário "Psicologia" (banco/psicologia.js, gerado por tools/psicologia/gerar.py).
-# Quando a exclusão agendada vence, tools/excluir_temporario.py apaga a pasta e este ramo fica sem uso.
+# Quando o perfil for apagado (exclusão manual), este ramo fica sem uso.
 CONCURSO_PSI = "psicologia"
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "psicologia"))

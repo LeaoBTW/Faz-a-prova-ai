@@ -345,13 +345,3 @@ h2 { font-size: 18px; margin: 0 0 8px; }
 .lista-nao-vistos { margin: 8px 0 0; padding-left: 18px; }
 .lista-nao-vistos li { margin-bottom: 6px; line-height: 1.5; }
 .nao-vistos summary { cursor: pointer; font-weight: 600; }
-
-/* Exclusão agendada de perfil temporário (app/exclusao.js) */
-.cartao.exclusao { display: flex; gap: 14px; align-items: flex-start; }
-.cartao.exclusao .exc-texto { flex: 1; min-width: 0; }
-.cartao.exclusao h2 { margin-top: 0; }
-.cartao.exclusao.agendada { border-color: var(--erro); background: var(--erro-suave); }
-.cartao.exclusao.agendada h2 { color: var(--erro); }
-.btn.lixeira { display: inline-flex; align-items: center; gap: 6px; color: var(--erro); border-color: var(--erro); }
-.btn.lixeira svg { width: 18px; height: 18px; flex: none; }
-.icone-lixeira { width: 28px; height: 28px; color: var(--erro); flex: none; margin-top: 2px; }
