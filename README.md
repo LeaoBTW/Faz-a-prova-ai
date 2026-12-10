@@ -8,6 +8,8 @@ mostra a evolução e mantém um caderno de erros com revisão espaçada.
 - **Homologação:** https://leaobtw.github.io/Faz-a-prova-ai/homolog/ (versão em teste; mostra a faixa
   "HOMOLOGAÇÃO" e guarda o histórico separado do site final)
 
+> **In English:** offline-first exam-prep web app for a Brazilian bank's public selection exam (FCC). It builds mock exams weighted by the official syllabus, scores them with the official formula, tracks progress and keeps a spaced-repetition error notebook. Plain HTML/CSS/JS with no dependencies, deployed to GitHub Pages with a staging environment; Python tooling imports and validates a bank of 900+ questions in CI. Built with AI pair programming; see [How I built it](#como-construí--how-i-built-it).
+
 É HTML + CSS + JavaScript puro, sem dependências nem CDN: funciona no GitHub Pages, no celular e offline,
 abrindo o `index.html` de um clone local.
 
@@ -43,6 +45,18 @@ Em qualquer navegador há o botão **Baixar nota .md** no resultado.
 6. Exporte o histórico de vez em quando (Dados → Exportar).
 
 Atalhos na prova e no treino: teclas **A–E** (ou 1–5) marcam a alternativa; **← →** navegam.
+
+## Como construí / How I built it
+
+Fiz o projeto com programação assistida por IA (Claude), trabalhando como dono do produto e revisor. O que foi meu:
+
+- **Produto:** a ideia, os modos de estudo (simulado, mini, treino, caderno de erros, prova real) e o que cada tela mostra.
+- **Regras do edital:** proporção de questões por bloco e eixo, fórmula da nota oficial, nota mínima e meta.
+- **Dados:** o esquema do banco de questões (`docs/esquema.md`) e o fluxo de correções sem reimportar (`banco/correcoes.js`).
+- **Qualidade:** dividi a criação e a conferência das questões em etapas separadas; todo código de "qual a saída" foi executado de verdade (Python, Java, C, C#, PHP, SQL no PostgreSQL) e comparado com o gabarito, e o validador roda no CI em todo PR (`.github/workflows/validar.yml`).
+- **Publicação:** fluxo branch → homologação → produção no GitHub Pages, com histórico separado em cada ambiente.
+
+*I built this with AI pair programming (Claude), acting as product owner and reviewer: I defined the features and scoring rules, designed the question data model, set up a verification pipeline where every code-output question is actually executed and checked in CI, and run the staging → production release flow on GitHub Pages.*
 
 ## Rodar localmente
 
